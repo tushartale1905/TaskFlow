@@ -1,6 +1,47 @@
 # TaskFlow — Task Management System
 
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063)
+![React](https://img.shields.io/badge/React-Vite-61DAFB)
+![Tests](https://img.shields.io/badge/Tests-pytest%20%7C%2013%20cases-success)
+
 TaskFlow is a modular, full-stack Task Management System built with **Python**, **FastAPI**, **Pydantic v2**, **thread-safe JSON file storage**, and a **React (Vite)** frontend.
+
+- **Repository:** https://github.com/tushartale1905/TaskFlow
+
+---
+
+## Screenshots
+
+> Save your screenshots inside `docs/screenshots/` using the filenames below, then uncomment the image lines so GitHub renders them cleanly.
+
+| Screen | File Path |
+|---|---|
+| React Frontend — List View (Light Mode) | `docs/screenshots/ui-list-light.png` |
+| React Frontend — Kanban Board View (Dark Mode) | `docs/screenshots/ui-board-dark.png` |
+| Swagger UI — Interactive OpenAPI Docs (`/docs`) | `docs/screenshots/swagger-docs.png` |
+| Postman — API Collection & Live Test Response | `docs/screenshots/postman-tests.png` |
+| Terminal — `pytest -v` Passing Output | `docs/screenshots/pytest-results.png` |
+
+<!-- Uncomment after adding the image files inside docs/screenshots/:
+
+### TaskFlow React UI — List View (Light Mode)
+![TaskFlow List View](docs/screenshots/ui-list-light.png)
+
+### TaskFlow React UI — Kanban Board (Dark Mode)
+![TaskFlow Board View Dark](docs/screenshots/ui-board-dark.png)
+
+### Swagger UI (`/docs`)
+![Swagger UI](docs/screenshots/swagger-docs.png)
+
+### Postman API Testing
+![Postman Tests](docs/screenshots/postman-tests.png)
+
+### Automated Tests (`pytest -v`)
+![Pytest Results](docs/screenshots/pytest-results.png)
+
+-->
 
 ---
 
@@ -15,7 +56,7 @@ TaskFlow is a modular, full-stack Task Management System built with **Python**, 
 - **Custom exceptions & global error handlers** with a consistent JSON error envelope (`{"error": {"code", "message", "details?"}}`)
 - **Safe JSON persistence** using `threading.RLock` + atomic writes (`NamedTemporaryFile` + `fsync` + `os.replace`) and corrupt-file detection
 - **Automated unit & API integration tests** using `pytest` and FastAPI `TestClient` with `dependency_overrides`
-- **React frontend** with live create/edit form, status dropdown, delete confirmation, inline error display, and search/filter/sort toolbar
+- **React frontend** with Light/Dark theme, **List & Kanban Board views**, clickable KPI summary cards, quick-complete toggle, create/edit & delete confirmation modals, toast notifications, and search/filter/sort controls
 
 ---
 
@@ -199,6 +240,68 @@ Validation errors (`422`) also include a `details` array listing each failing fi
 
 ---
 
+## Example API Request & Response
+
+### Create Task — `POST /api/v1/tasks`
+
+Request body:
+
+```json
+{
+  "title": "Build TaskFlow API",
+  "description": "FastAPI + Pydantic v2 + React",
+  "priority": "high",
+  "deadline": "2026-12-31T18:00:00Z"
+}
+```
+
+Response (`201 Created`):
+
+```json
+{
+  "id": "ac661b89-4375-4008-b6d4-714277c9389f",
+  "title": "Build TaskFlow API",
+  "description": "FastAPI + Pydantic v2 + React",
+  "status": "todo",
+  "priority": "high",
+  "deadline": "2026-12-31T18:00:00+00:00",
+  "created_at": "2026-12-29T05:55:30.616273+00:00",
+  "updated_at": "2026-12-29T05:55:30.616273+00:00",
+  "completed_at": null,
+  "is_overdue": false
+}
+```
+
+---
+
+## Postman Testing Checklist
+
+| # | Test Scenario | Expected Status |
+|---|---|---|
+| 1 | Create urgent overdue task (`POST /tasks`) | `201 Created` |
+| 2 | Search & filter (`GET /tasks?search=bug&priority=urgent&overdue=true`) | `200 OK` |
+| 3 | Sort & paginate (`GET /tasks?sort_by=priority&sort_order=desc&limit=5&offset=0`) | `200 OK` |
+| 4 | Partial update & clear deadline (`PATCH /tasks/{id}` with `"deadline": null`) | `200 OK` |
+| 5 | Status update to `cancelled` (`PATCH /tasks/{id}/status`) | `200 OK` |
+| 6 | Illegal transition `cancelled → done` | `409 Conflict` |
+| 7 | Empty update payload (`{}`) | `400 Bad Request` |
+| 8 | Blank title + unknown field | `422 Unprocessable Entity` |
+| 9 | Missing task ID (`GET /tasks/does-not-exist`) | `404 Not Found` |
+| 10 | Delete task (`DELETE /tasks/{id}`) & repeat delete | `204 No Content`, then `404` |
+
+---
+
+## Key Concepts Demonstrated
+
+- **Layered Architecture:** Strict separation across `routers`, `schemas`, `services`, `repositories`, `models`, `exception`, and `utils`
+- **Pydantic v2 Validation:** `extra="forbid"`, `@field_validator`, `model_dump(exclude_unset=True)`, `from_attributes=True`, and `jsonable_encoder` for `422` error serialization
+- **Concurrency & Persistence Safety:** `threading.RLock` around read-modify-write transactions and atomic file replacement (`NamedTemporaryFile` → `flush` → `fsync` → `os.replace`)
+- **State Machine Design:** Declarative `ALLOWED_STATUS_TRANSITIONS` dictionary with O(1) set lookup and idempotent updates
+- **Dependency Injection & Testing:** FastAPI `Depends(get_task_service)` paired with `app.dependency_overrides` and `pytest` `tmp_path` for isolated zero-side-effect tests
+- **CORS & Full-Stack Integration:** `CORSMiddleware` configured for Vite dev origins, centralized React `fetch` client, and UTC ↔ local `datetime-local` handling
+
+---
+
 ## Future Roadmap (GenAI Extensions)
 
 Because the codebase is layered, AI features can be added cleanly as `app/services/ai_service.py` + `app/routers/ai.py` without modifying existing core layers:
@@ -206,3 +309,13 @@ Because the codebase is layered, AI features can be added cleanly as `app/servic
 1. **AI Subtask Breakdown** — turn a complex task title into actionable subtasks.
 2. **Natural-Language Task Creation** — parse free text into validated `TaskCreate` JSON (`title`, `priority`, `deadline`).
 3. **Daily Standup Summary** — summarize overdue, in-progress, and recently completed tasks.
+
+---
+
+## Author
+
+- **Tushar Tale** — [@tushartale1905](https://github.com/tushartale1905)
+
+## License
+
+This project is open source for learning and portfolio use.
