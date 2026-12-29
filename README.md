@@ -14,34 +14,55 @@ TaskFlow is a modular, full-stack Task Management System built with **Python**, 
 
 ## Screenshots
 
-> Save your screenshots inside `docs/screenshots/` using the filenames below, then uncomment the image lines so GitHub renders them cleanly.
+> Images load from `docs/screenshots/`. Make sure all 9 PNG files below are saved with these exact filenames and pushed to GitHub so every image renders cleanly.
 
-| Screen | File Path |
-|---|---|
-| React Frontend — List View (Light Mode) | `docs/screenshots/ui-list-light.png` |
-| React Frontend — Kanban Board View (Dark Mode) | `docs/screenshots/ui-board-dark.png` |
-| Swagger UI — Interactive OpenAPI Docs (`/docs`) | `docs/screenshots/swagger-docs.png` |
-| Postman — API Collection & Live Test Response | `docs/screenshots/postman-tests.png` |
-| Terminal — `pytest -v` Passing Output | `docs/screenshots/pytest-results.png` |
+| # | Functionality | File Path | What It Demonstrates |
+|---|---|---|---|
+| 1 | List View (Light Mode) | `docs/screenshots/01-ui-list-light.png` | Dashboard KPI cards, priority strips, quick-complete toggle & deadline chips |
+| 2 | Kanban Board View (Dark Mode) | `docs/screenshots/02-ui-board-dark.png` | 4 status columns (`To Do`, `In Progress`, `Done`, `Cancelled`) & theme toggle |
+| 3 | Create / Edit Task Modal | `docs/screenshots/03-ui-create-edit-modal.png` | Controlled form validation, priority selector & local-to-UTC deadline picker |
+| 4 | Search, Filter & Sort | `docs/screenshots/04-ui-search-filter.png` | Live search bar, status/overdue chips, priority filter & urgency sorting |
+| 5 | Delete Confirmation & Status Error | `docs/screenshots/05-ui-validation-toast.png` | In-app delete modal & live `409 Conflict` toast on illegal status transitions |
+| 6 | Swagger UI (`/docs`) | `docs/screenshots/06-swagger-docs.png` | Auto-generated OpenAPI 3 documentation for all 8 endpoints |
+| 7 | Live API — CRUD Responses | `docs/screenshots/07-api-crud-test.png` | Real `POST 201`, `GET 200`, `PATCH 200`, `DELETE 204` HTTP responses |
+| 8 | Live API — Error Envelopes | `docs/screenshots/08-api-error-tests.png` | Consistent JSON error format across `422`, `400`, `404`, `409` |
+| 9 | Automated Tests (`pytest -v`) | `docs/screenshots/09-pytest-results.png` | All 13 unit & integration tests passing against isolated `tmp_path` storage |
 
-<!-- Uncomment after adding the image files inside docs/screenshots/:
+### 1. Dashboard & List View (Light Mode)
+Shows the main TaskFlow workspace with 4 interactive KPI summary cards (Total, In Progress, Completed with progress bar, Overdue), live API connection indicator, color-coded priority strips, quick-complete checkbox, and relative deadline chips.
+![TaskFlow List View](docs/screenshots/01-ui-list-light.png)
 
-### TaskFlow React UI — List View (Light Mode)
-![TaskFlow List View](docs/screenshots/ui-list-light.png)
+### 2. Kanban Board View (Dark Mode)
+Switches the same live task data into a 4-column status board (`To Do`, `In Progress`, `Done`, `Cancelled`) with persistent Light/Dark theme support saved in `localStorage`.
+![TaskFlow Kanban Board Dark Mode](docs/screenshots/02-ui-board-dark.png)
 
-### TaskFlow React UI — Kanban Board (Dark Mode)
-![TaskFlow Board View Dark](docs/screenshots/ui-board-dark.png)
+### 3. Create & Edit Task Modal
+Demonstrates the reusable Create/Edit modal with client + server validation, priority selection, optional description, and timezone-safe `datetime-local` ↔ UTC ISO conversion.
+![Create and Edit Task Modal](docs/screenshots/03-ui-create-edit-modal.png)
 
-### Swagger UI (`/docs`)
-![Swagger UI](docs/screenshots/swagger-docs.png)
+### 4. Search, Filter & Sort Controls
+Filters tasks live via FastAPI query parameters (`search`, `status`, `priority`, `overdue`, `sort_by`, `sort_order`) with numeric priority sorting and null-last deadline ordering.
+![Search Filter and Sort](docs/screenshots/04-ui-search-filter.png)
 
-### Postman API Testing
-![Postman Tests](docs/screenshots/postman-tests.png)
+### 5. Status Transition Guard & Delete Confirmation
+Shows backend-enforced state-machine rules (`cancelled → done` blocked with `409 Conflict` toast) and the custom in-app delete confirmation modal.
+![Status Guard and Delete Modal](docs/screenshots/05-ui-validation-toast.png)
 
-### Automated Tests (`pytest -v`)
-![Pytest Results](docs/screenshots/pytest-results.png)
+### 6. FastAPI Swagger UI (`/docs`)
+Auto-generated interactive API documentation built from Python type hints, Pydantic v2 schemas, `Query` bounds, and `Literal` enums.
+![Swagger UI](docs/screenshots/06-swagger-docs.png)
 
--->
+### 7. Live API — CRUD Verification (`POST`, `GET`, `PATCH`, `DELETE`)
+Real HTTP responses captured against `http://127.0.0.1:8000/api/v1/tasks` demonstrating task creation (`201 Created`), lookup (`200 OK`), partial update (`200 OK`), and deletion (`204 No Content`).
+![Live API CRUD Verification](docs/screenshots/07-api-crud-test.png)
+
+### 8. Live API — Error Handling Verification
+Real error responses proving consistent error envelopes across validation errors (`422`), empty updates (`400`), missing task IDs (`404`), and illegal status transitions (`409`).
+![Live API Error Verification](docs/screenshots/08-api-error-tests.png)
+
+### 9. Automated Test Suite (`python -m pytest -v`)
+All 13 automated tests (9 unit tests + 4 `TestClient` API integration tests) passing cleanly using isolated `tmp_path` storage without modifying `backend/data/tasks.json`.
+![Pytest Results](docs/screenshots/09-pytest-results.png)
 
 ---
 
